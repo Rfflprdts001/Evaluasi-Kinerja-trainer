@@ -307,8 +307,8 @@ document.getElementById("evalForm").addEventListener("submit",async function(e){
     st.className="status err";st.textContent="Belum terhubung ke Google Sheet: isi SCRIPT_URL di file HTML.";return;
   }
   if(sentOnce&&!confirm("Data ini sudah terkirim. Kirim lagi sebagai data baru?"))return;
-  sending=true;btn.disabled=true;btn.textContent="Mengirim...";
-  st.className="status wait";st.textContent="Mengirim data ke Google Sheet...";
+  sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";
+  st.className="status wait";st.textContent="Doneee ,Cek Spreadsheet";
   const payload={id:Date.now()+"-"+Math.random().toString(36).slice(2,8),email:r.meta.email,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,tanggal:r.meta.tanggal,catatan:r.meta.catatan==="-"?"":r.meta.catatan,func:r.fScores,mgr:r.mScores,core:r.cScores};
   try{
     let res=null;
