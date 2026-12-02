@@ -23,21 +23,25 @@ body{margin:0;font-family:var(--body);color:var(--ink);line-height:1.55;backgrou
 .brand i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--red));display:grid;place-items:center;font-style:normal;font-size:1.3rem}
 .brand b{font-family:var(--head);font-size:1.1rem;line-height:1.1;color:#fff}.brand small{display:block;color:#aeb4c8;font-size:.72rem;font-weight:600}
 .nav-l{font-size:.68rem;letter-spacing:1.2px;color:#8d94ac;margin:12px 8px 2px;font-weight:700}
-.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:#d6daea;text-decoration:none;font-weight:700;font-size:.92rem;cursor:pointer;transition:background .15s}
-.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:#d6daea;text-decoration:none;font-weight:700;font-size:.92rem;cursor:pointer;transition:background .15s,transform .15s}
+.nav a:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
 .nav a.on{background:linear-gradient(135deg,var(--orange),var(--red));color:#fff;box-shadow:0 6px 16px rgba(242,106,18,.35)}
 .side-foot{margin-top:auto;padding:12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:.78rem;color:#c3c8da}
 .side-foot b{display:block;color:var(--yellow);font-family:var(--head);font-size:1.4rem;line-height:1.1}
 .burger{display:none;position:fixed;top:12px;left:12px;z-index:40;border:none;border-radius:12px;width:44px;height:44px;background:var(--hero);color:#fff;font-size:1.3rem;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.burger{transition:left .25s,transform .18s,box-shadow .18s}
+body.menu-open .burger{left:calc(var(--side) + 12px)}
 .scrim{display:none;position:fixed;inset:0;background:rgba(20,22,32,.45);z-index:25}
 main{margin-left:var(--side);padding:18px 22px 100px}
 .wrap{max-width:900px;margin:0 auto}
-.view{display:none}.view.on{display:block;animation:in .3s}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view{display:none}.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateX(-24px)}}
+.view.leaving{display:block;animation:out .22s ease forwards}
 /* hero */
 .hero{position:relative;overflow:hidden;border-radius:26px;padding:10px 16px 18px;text-align:center;margin-bottom:18px;background:radial-gradient(ellipse at 50% 0,rgba(242,106,18,.35),transparent 60%),linear-gradient(135deg,var(--hero),var(--hero2));box-shadow:0 14px 34px rgba(60,40,30,.22)}
 .hero img{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(ellipse 52% 54% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 52% 54% at 50% 50%,#000 62%,transparent 100%)}
-.hero h1{margin:-30px 0 2px;font-family:var(--head);font-weight:800;font-size:clamp(1.4rem,4.2vw,2rem);color:#fff}
+.hero h1{margin:14px 0 2px;font-family:var(--head);font-weight:800;font-size:clamp(1.4rem,4.2vw,2rem);color:#fff}
 .hero p{margin:0;color:#d3d7e6;font-size:.95rem}
 .stripe{height:5px;max-width:220px;margin:12px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--orange) 0 40%,var(--red) 40% 75%,var(--green) 75%)}
 /* cards */
@@ -76,12 +80,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .scale-opt input:checked+span{background:var(--c);border-color:var(--c);color:#fff;transform:scale(1.1)}
 .scale-opt input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
-button{border:none;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:transform .12s,filter .12s}
-button:hover{filter:brightness(1.06)}button:active{transform:scale(.97)}
+/* ===== BUTTON ANIMATION ===== */
+button{position:relative;overflow:hidden;border:none;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,filter .15s}
+button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-3px);box-shadow:0 10px 22px rgba(242,106,18,.30)}
+button:active:not(:disabled){transform:translateY(0) scale(.96)}
 .btn-primary{background:linear-gradient(135deg,var(--orange),var(--red));color:#fff;box-shadow:0 6px 16px rgba(242,106,18,.3)}
 .btn-outline{background:#eaf8ee;color:#157a33;border:1.5px solid var(--green)}
 .btn-secondary{background:#f3ebe1;color:var(--ink)}
 button:disabled{opacity:.6;cursor:wait}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+.btn-outline .ripple,.btn-secondary .ripple{background:rgba(0,0,0,.14)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.btn-primary.loading::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .result-card{background:var(--card);border-radius:22px;padding:22px;margin-top:20px;display:none;box-shadow:0 10px 26px rgba(160,100,40,.12)}
 .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
 .score-box{border-radius:18px;padding:14px;text-align:center;background:#fff8ef;color:var(--muted);font-size:.85rem;border:1.5px solid var(--line);border-bottom:5px solid var(--c)}
@@ -110,8 +121,24 @@ pre{background:#fff8ef;border:1px solid var(--line);color:var(--ink);padding:16p
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-size:.74rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#fff6ea}
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:.8rem;color:#fff}
 .empty{text-align:center;color:var(--muted);padding:26px 10px}
+
+/* ===== CARD HOVER ===== */
+.section-card,.kpi,.panel,.guide,.score-box{transition:transform .25s ease,box-shadow .25s ease}
+.section-card:hover,.kpi:hover,.panel:hover,.guide:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(160,100,40,.22)}
+.score-box:hover{transform:translateY(-4px) scale(1.03)}
+
+/* ===== SKELETON SHIMMER ===== */
+.shimmer-host{position:relative;overflow:hidden;pointer-events:none}
+.shimmer-host::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,#f3e6d6 25%,#fff3e2 50%,#f3e6d6 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.tw.shimmer-host{min-height:110px}
+#areaBars.shimmer-host{min-height:70px}
+#summaryOutput.shimmer-host{min-height:120px}
+
 @media(max-width:860px){
   .burger{display:block}.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:12px 0 30px rgba(0,0,0,.3)}
   .scrim.open{display:block}main{margin-left:0;padding:66px 14px 100px}.progress{left:0;padding-inline:14px}
@@ -139,8 +166,6 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.6px;color:var(--mut
 <main><div class="wrap">
 
 <header class="hero">
-  <!-- Taruh file gambar header di folder yang sama dengan file ini, atau ganti src dengan data base64 milik Anda -->
-  <img alt="Geprekin Trainer Aja - Spesialis Ayam Geprek" src="geprekin-aja-trainer-v2.png" />
   <h1>Evaluasi Kinerja Trainer</h1>
   <p>Formulir Kunjungan &amp; Validasi Outlet</p>
   <div class="stripe"></div>
@@ -308,20 +333,45 @@ const TOTAL=functionalQuestions.length+managerialQuestions.length+coreQuestions.
 const $=id=>document.getElementById(id);
 $("progText").textContent="0 / "+TOTAL+" terjawab";
 
-/* ===== Navigasi sidebar ===== */
+/* ===== Navigasi sidebar + PAGE TRANSITION ===== */
 function show(v){
-  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  const cur=document.querySelector(".view.on"),next=$("v-"+v);
   document.querySelectorAll(".nav a[data-view]").forEach(a=>a.classList.toggle("on",a.dataset.view===v));
   $("progress").classList.toggle("on",v==="form");
-  if(v==="dash")renderDash();
-  closeSide();window.scrollTo({top:0,behavior:"smooth"});
+  closeSide();
+  if(cur===next){window.scrollTo({top:0,behavior:"smooth"});return;}
+  cur.classList.add("leaving");
+  setTimeout(()=>{
+    cur.classList.remove("on","leaving");
+    next.classList.add("on");
+    window.scrollTo({top:0});
+    if(v==="dash")renderDashLoading();
+  },220);
 }
 document.querySelectorAll("[data-view]").forEach(a=>a.addEventListener("click",()=>show(a.dataset.view)));
-function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open");}
-$("burger").onclick=()=>{$("side").classList.toggle("open");$("scrim").classList.toggle("open");};
+function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open");document.body.classList.remove("menu-open");$("burger").textContent="☰";}
+$("burger").onclick=()=>{const o=$("side").classList.toggle("open");$("scrim").classList.toggle("open",o);document.body.classList.toggle("menu-open",o);$("burger").textContent=o?"✕":"☰";};
 $("scrim").onclick=closeSide;
 $("goTop").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});closeSide();};
 $("progress").classList.add("on");
+
+/* ===== Efek ripple di semua tombol ===== */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height);
+  const d=document.createElement("span");d.className="ripple";
+  d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+  b.appendChild(d);setTimeout(()=>d.remove(),600);
+});
+
+/* ===== Skeleton shimmer ===== */
+const skel=on=>document.querySelectorAll("#resultCard .score-val,#summaryOutput").forEach(e=>e.classList.toggle("shimmer-host",on));
+function renderDashLoading(){
+  const hosts=document.querySelectorAll("#v-dash .kpi b,#v-dash #areaBars,#v-dash .tw");
+  hosts.forEach(h=>h.classList.add("shimmer-host"));
+  renderDash();
+  setTimeout(()=>hosts.forEach(h=>h.classList.remove("shimmer-host")),700);
+}
 
 /* ===== Form ===== */
 const trainerSelect=$("trainer");
@@ -390,7 +440,7 @@ $("evalForm").addEventListener("submit",async function(e){
   card.style.display="block";card.scrollIntoView({behavior:"smooth"});
   if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0){st.className="status err";st.textContent="Belum terhubung ke Google Sheet: isi SCRIPT_URL di file HTML.";return;}
   if(sentOnce&&!confirm("Data ini sudah terkirim. Kirim lagi sebagai data baru?"))return;
-  sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";
+  sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";btn.classList.add("loading");skel(true);
   st.className="status wait";st.textContent="Doneee ,Cek Spreadsheet";
   const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
   const payload={id,email:r.meta.email,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,tanggal:r.meta.tanggal,catatan:r.meta.catatan==="-"?"":r.meta.catatan,func:r.fScores,mgr:r.mScores,core:r.cScores};
@@ -408,7 +458,7 @@ $("evalForm").addEventListener("submit",async function(e){
     else{sentOnce=true;st.className="status wait";st.textContent="Data terkirim, tetapi belum bisa dikonfirmasi. Cek Google Sheet.";}
   }catch(err){
     st.className="status err";st.textContent="Gagal mengirim. Periksa koneksi internet lalu tekan tombol kirim lagi.";
-  }finally{sending=false;btn.disabled=false;btn.textContent="Kirim & Hitung Skor";}
+  }finally{sending=false;btn.disabled=false;btn.classList.remove("loading");btn.textContent="Kirim & Hitung Skor";skel(false);}
 });
 
 $("btnCopy").addEventListener("click",function(){
