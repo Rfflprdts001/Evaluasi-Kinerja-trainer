@@ -440,27 +440,17 @@ $("evalForm").addEventListener("submit",async function(e){
   card.style.display="block";card.scrollIntoView({behavior:"smooth"});
   if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0){st.className="status err";st.textContent="Belum terhubung ke Google Sheet: isi SCRIPT_URL di file HTML.";return;}
   if(sentOnce&&!confirm("Data ini sudah terkirim. Kirim lagi sebagai data baru?"))return;
-  sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";btn.classList.add("loading");skel(true);
-  st.className="status wait";st.textContent="Doneee ,Cek Spreadsheet";
-  const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
-  const payload={id,email:r.meta.email,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,tanggal:r.meta.tanggal,catatan:r.meta.catatan==="-"?"":r.meta.catatan,func:r.fScores,mgr:r.mScores,core:r.cScores};
-  saveRec({id,tanggal:r.meta.tanggal,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,email:r.meta.email,catatan:payload.catatan,f:r.fAvg,m:r.mAvg,c:r.cAvg,t:r.tAvg,func:r.fScores,mgr:r.mScores,core:r.cScores});
-  try{
-    let res=null;
-    try{
-      const resp=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)});
-      res=await resp.json();
-    }catch(readErr){
-      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(payload)});
-    }
-    if(res&&res.ok){sentOnce=true;st.className="status ok";st.textContent="Data tersimpan di Google Sheet (dikonfirmasi server).";}
-    else if(res){st.className="status err";st.textContent="Ditolak server: "+(res.error||"alasan tidak diketahui");}
-    else{sentOnce=true;st.className="status wait";st.textContent="Data terkirim, tetapi belum bisa dikonfirmasi. Cek Google Sheet.";}
-  }catch(err){
-    st.className="status err";st.textContent="Gagal mengirim. Periksa koneksi internet lalu tekan tombol kirim lagi.";
-  }finally{sending=false;btn.disabled=false;btn.classList.remove("loading");btn.textContent="Kirim & Hitung Skor";skel(false);}
-});
+  // Baris 442 (JANGAN dihapus — biarkan tetap ada):
+if(sentOnce&&!confirm("Data ini sudah terkirim. Kirim lagi sebagai data baru?"))return;
 
+// ⬇️ MULAI BLOK DARI SINI (Baris 443):
+sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";btn.classList.add("loading");skel(true);
+// ... (semua baris 444 sampai 461 ikut diblok) ...
+}finally{sending=false;btn.disabled=false;btn.classList.remove("loading");btn.textContent="Kirim & Hitung Skor";skel(false);}
+}); // ⬅️ AKHIRI BLOK SAMPAI SINI (Baris 462)
+
+// Baris 464 (JANGAN dihapus — biarkan tetap ada):
+$("btnCopy").addEventListener("click",function(){
 $("btnCopy").addEventListener("click",function(){
   navigator.clipboard.writeText($("summaryOutput").textContent).then(()=>alert("Ringkasan hasil berhasil disalin ke clipboard."));
 });
