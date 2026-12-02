@@ -125,6 +125,7 @@ tbody tr{transition:background .15s}
 tbody tr:hover{background:#fff6ea}
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:.8rem;color:#fff}
 .empty{text-align:center;color:var(--muted);padding:26px 10px}
+.sync-note{font-size:.8rem;color:var(--muted);margin-left:auto}
 
 /* ===== CARD HOVER ===== */
 .section-card,.kpi,.panel,.guide,.score-box{transition:transform .25s ease,box-shadow .25s ease}
@@ -160,7 +161,7 @@ tbody tr:hover{background:#fff6ea}
     <a id="goTop">⬆️ Ke Atas</a>
     <a id="navCsv">⬇️ Unduh Semua Rekap</a>
   </nav>
-  <div class="side-foot">Evaluasi tersimpan di perangkat ini<b id="sideCount">0</b>kunjungan tercatat</div>
+  <div class="side-foot">Total rekap tersinkron<b id="sideCount">0</b>kunjungan tercatat</div>
 </aside>
 
 <main><div class="wrap">
@@ -263,13 +264,17 @@ tbody tr:hover{background:#fff6ea}
   </div>
   <div class="panel"><h3>Rata-rata Skor per Area</h3><div id="areaBars"></div></div>
   <div class="panel"><h3>Peringkat Trainer</h3><div class="tw"><table><thead><tr><th>#</th><th>Trainer</th><th>Visit</th><th>Func</th><th>Mgr</th><th>Core</th><th>Total</th></tr></thead><tbody id="tTrainer"></tbody></table></div></div>
-  <div class="panel"><h3>Kunjungan Terbaru</h3><div class="tw"><table><thead><tr><th>Tanggal</th><th>Trainer</th><th>Outlet</th><th>Area</th><th>Total</th><th></th></tr></thead><tbody id="tRecent"></tbody></table></div></div>
-  <div class="actions"><button class="btn-outline" id="dCsv">Unduh Semua Rekap (CSV)</button><button class="btn-secondary" id="dClear">Hapus Data di Perangkat Ini</button></div>
+  <div class="panel"><h3>Kunjungan Terbaru</h3><div class="tw"><table><thead><tr><th>Tanggal</th><th>Trainer</th><th>Outlet</th><th>Area</th><th>Total</th></tr></thead><tbody id="tRecent"></tbody></table></div></div>
+  <div class="actions">
+    <button class="btn-outline" id="dRefresh">🔄 Sinkronkan Ulang</button>
+    <button class="btn-outline" id="dCsv">Unduh Semua Rekap (CSV)</button>
+    <span class="sync-note" id="syncStatus">Sumber data: Google Sheet</span>
+  </div>
 </section>
 
 </div></main>
 
-<div class="progress" id="progress"><div class="progress-in"><span id="progText">0 / 43 terjawab</span><div class="bar"><i id="progBar"></i></div></div></div>
+<div class="progress" id="progress"><div class="progress-in"><span id="progText">0 / 45 terjawab</span><div class="bar"><i id="progBar"></i></div></div></div>
 
 <script>
 // ====== PENGATURAN ======
@@ -345,7 +350,7 @@ function show(v){
     cur.classList.remove("on","leaving");
     next.classList.add("on");
     window.scrollTo({top:0});
-    if(v==="dash")renderDashLoading();
+    if(v==="dash")syncAndRenderDash();
   },220);
 }
 document.querySelectorAll("[data-view]").forEach(a=>a.addEventListener("click",()=>show(a.dataset.view)));
@@ -366,11 +371,9 @@ document.addEventListener("click",e=>{
 
 /* ===== Skeleton shimmer ===== */
 const skel=on=>document.querySelectorAll("#resultCard .score-val,#summaryOutput").forEach(e=>e.classList.toggle("shimmer-host",on));
-function renderDashLoading(){
+function setDashShimmer(on){
   const hosts=document.querySelectorAll("#v-dash .kpi b,#v-dash #areaBars,#v-dash .tw");
-  hosts.forEach(h=>h.classList.add("shimmer-host"));
-  renderDash();
-  setTimeout(()=>hosts.forEach(h=>h.classList.remove("shimmer-host")),700);
+  hosts.forEach(h=>h.classList.toggle("shimmer-host",on));
 }
 
 /* ===== Form ===== */
@@ -419,12 +422,73 @@ function buildSummaryData(){
   return {meta,fScores,mScores,cScores,fAvg,mAvg,cAvg,tAvg,text};
 }
 
-/* ===== Penyimpanan lokal untuk dashboard ===== */
-const KEY="evalTrainerRecords";
-function loadRecs(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
-function saveRec(rec){try{const l=loadRecs().filter(x=>x.id!==rec.id);l.push(rec);localStorage.setItem(KEY,JSON.stringify(l));}catch(e){}updateCount();}
-function updateCount(){$("sideCount").textContent=loadRecs().length;}
-updateCount();
+/* ===== State & Cache Data Dashboard dari Google Sheet ===== */
+const KEY="evalTrainerRecordsCache";
+let recordsCache=[];
+
+function readCache(){
+  try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}
+}
+function writeCache(list){
+  recordsCache=Array.isArray(list)?list:[];
+  try{localStorage.setItem(KEY,JSON.stringify(recordsCache));}catch(e){}
+  updateCount();
+}
+function updateCount(){
+  $("sideCount").textContent=recordsCache.length;
+}
+
+function normalizeRecord(raw,idx){
+  const f=Number(raw.f ?? raw.funcAvg ?? 0) || 0;
+  const m=Number(raw.m ?? raw.mgrAvg ?? 0) || 0;
+  const c=Number(raw.c ?? raw.coreAvg ?? 0) || 0;
+  const tRaw=Number(raw.t ?? raw.totalAvg);
+  const t=!Number.isNaN(tRaw)&&tRaw>0?tRaw:avg([f,m,c].filter(n=>n>0));
+  return {
+    id:String(raw.id || `${raw.tanggal || ""}-${raw.trainer || ""}-${idx}`),
+    tanggal:String(raw.tanggal || ""),
+    email:String(raw.email || ""),
+    trainer:String(raw.trainer || "-"),
+    area:String(raw.area || "-"),
+    outlet:String(raw.outlet || "-"),
+    catatan:String(raw.catatan || ""),
+    f,m,c,t,
+    func:Array.isArray(raw.func)?raw.func:[],
+    mgr:Array.isArray(raw.mgr)?raw.mgr:[],
+    core:Array.isArray(raw.core)?raw.core:[]
+  };
+}
+
+async function fetchRecordsFromSheet(){
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0)return recordsCache;
+  const sep=SCRIPT_URL.includes("?")?"&":"?";
+  const resp=await fetch(`${SCRIPT_URL}${sep}action=list&_t=${Date.now()}`,{cache:"no-store"});
+  const json=await resp.json();
+  const rawList=Array.isArray(json)?json:(Array.isArray(json?.records)?json.records:(Array.isArray(json?.data)?json.data:null));
+  if(!rawList)throw new Error("Format respons doGet tidak sesuai");
+  const normalized=rawList.map((item,i)=>normalizeRecord(item,i));
+  writeCache(normalized);
+  return normalized;
+}
+
+async function syncAndRenderDash(){
+  setDashShimmer(true);
+  if($("syncStatus"))$("syncStatus").textContent="Menyinkronkan data dari Google Sheet...";
+  try{
+    await fetchRecordsFromSheet();
+    if($("syncStatus"))$("syncStatus").textContent=`Tersinkron dengan Google Sheet (${new Date().toLocaleTimeString("id-ID")})`;
+  }catch(err){
+    console.warn("Gagal sinkronisasi Google Sheet:",err);
+    if($("syncStatus"))$("syncStatus").textContent="Gagal memuat dari server, menampilkan cache terakhir";
+  }finally{
+    renderDash();
+    setDashShimmer(false);
+  }
+}
+
+// Muat cache awal lalu sinkronkan dengan Google Sheet saat halaman dibuka
+writeCache(readCache());
+fetchRecordsFromSheet().then(()=>renderDash()).catch(()=>{});
 
 let sending=false,sentOnce=false;
 $("evalForm").addEventListener("submit",async function(e){
@@ -441,10 +505,9 @@ $("evalForm").addEventListener("submit",async function(e){
   if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0){st.className="status err";st.textContent="Belum terhubung ke Google Sheet: isi SCRIPT_URL di file HTML.";return;}
   if(sentOnce&&!confirm("Data ini sudah terkirim. Kirim lagi sebagai data baru?"))return;
   sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";btn.classList.add("loading");skel(true);
-  st.className="status wait";st.textContent="Doneee ,Cek Spreadsheet";
+  st.className="status wait";st.textContent="Mengirim data ke Google Sheet...";
   const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
   const payload={id,email:r.meta.email,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,tanggal:r.meta.tanggal,catatan:r.meta.catatan==="-"?"":r.meta.catatan,func:r.fScores,mgr:r.mScores,core:r.cScores};
-  saveRec({id,tanggal:r.meta.tanggal,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,email:r.meta.email,catatan:payload.catatan,f:r.fAvg,m:r.mAvg,c:r.cAvg,t:r.tAvg,func:r.fScores,mgr:r.mScores,core:r.cScores});
   try{
     let res=null;
     try{
@@ -453,9 +516,20 @@ $("evalForm").addEventListener("submit",async function(e){
     }catch(readErr){
       await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(payload)});
     }
-    if(res&&res.ok){sentOnce=true;st.className="status ok";st.textContent="Data tersimpan di Google Sheet (dikonfirmasi server).";}
-    else if(res){st.className="status err";st.textContent="Ditolak server: "+(res.error||"alasan tidak diketahui");}
-    else{sentOnce=true;st.className="status wait";st.textContent="Data terkirim, tetapi belum bisa dikonfirmasi. Cek Google Sheet.";}
+    if(res&&res.ok){
+      sentOnce=true;
+      st.className="status ok";
+      st.textContent="Data tersimpan di Google Sheet (dikonfirmasi server).";
+      await fetchRecordsFromSheet().catch(()=>{});
+      renderDash();
+    }else if(res){
+      st.className="status err";
+      st.textContent="Ditolak server: "+(res.error||"alasan tidak diketahui");
+    }else{
+      sentOnce=true;
+      st.className="status wait";
+      st.textContent="Data terkirim ke Google Sheet. Buka Dashboard untuk sinkronisasi data.";
+    }
   }catch(err){
     st.className="status err";st.textContent="Gagal mengirim. Periksa koneksi internet lalu tekan tombol kirim lagi.";
   }finally{sending=false;btn.disabled=false;btn.classList.remove("loading");btn.textContent="Kirim & Hitung Skor";skel(false);}
@@ -471,11 +545,16 @@ function download(csv,name){
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
 }
 const CSV_HEAD=["Tanggal","Email","Nama Trainer","Area","Nama Outlet GO",...functionalQuestions.map((_,i)=>`F${i+1}`),...managerialQuestions.map((_,i)=>`M${i+1}`),...coreQuestions.map((_,i)=>`C${i+1}`),"Avg Functional","Avg Managerial","Avg Core","Avg Total","Catatan"];
-function csvRow(x){return [x.tanggal,x.email,x.trainer,x.area,x.outlet,...x.func,...x.mgr,...x.core,x.f.toFixed(2),x.m.toFixed(2),x.c.toFixed(2),x.t.toFixed(2),x.catatan||"-"].map(v=>`"${esc(v)}"`).join(",");}
-function csvAll(){
-  const l=loadRecs();
-  if(!l.length){alert("Belum ada data tersimpan di perangkat ini.");return;}
-  download([CSV_HEAD.map(h=>`"${h}"`).join(","),...l.map(csvRow)].join("\n"),"rekap-semua-evaluasi.csv");
+function csvRow(x){
+  const fArr=x.func&&x.func.length?x.func:Array(functionalQuestions.length).fill("");
+  const mArr=x.mgr&&x.mgr.length?x.mgr:Array(managerialQuestions.length).fill("");
+  const cArr=x.core&&x.core.length?x.core:Array(coreQuestions.length).fill("");
+  return [x.tanggal,x.email,x.trainer,x.area,x.outlet,...fArr,...mArr,...cArr,Number(x.f||0).toFixed(2),Number(x.m||0).toFixed(2),Number(x.c||0).toFixed(2),Number(x.t||0).toFixed(2),x.catatan||"-"].map(v=>`"${esc(v)}"`).join(",");
+}
+async function csvAll(){
+  try{await fetchRecordsFromSheet();}catch(e){}
+  if(!recordsCache.length){alert("Belum ada data rekap di Google Sheet.");return;}
+  download([CSV_HEAD.map(h=>`"${h}"`).join(","),...recordsCache.map(csvRow)].join("\n"),"rekap-semua-evaluasi.csv");
 }
 $("btnCsv").addEventListener("click",function(){
   if(!$("evalForm").reportValidity())return;
@@ -484,6 +563,7 @@ $("btnCsv").addEventListener("click",function(){
 });
 $("navCsv").onclick=()=>{csvAll();closeSide();};
 $("dCsv").onclick=csvAll;
+$("dRefresh").onclick=syncAndRenderDash;
 $("btnReset").addEventListener("click",function(){$("resultCard").style.display="none";sentOnce=false;setTimeout(updateProgress,0);});
 
 /* ===== Dashboard ===== */
@@ -491,30 +571,25 @@ const H=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"
 const col=v=>v>=4?"#25a84b":v>=3?"#e0a100":"#d6243f";
 function renderDash(){
   const area=$("fArea").value,q=$("fCari").value.trim().toLowerCase();
-  const list=loadRecs().filter(x=>(!area||x.area===area)&&(!q||(x.trainer+" "+x.outlet).toLowerCase().includes(q)));
+  const list=recordsCache.filter(x=>(!area||x.area===area)&&(!q||(x.trainer+" "+x.outlet).toLowerCase().includes(q)));
   $("kN").textContent=list.length;
   const A=k=>list.length?avg(list.map(x=>x[k])).toFixed(2):"-";
   $("kF").textContent=A("f");$("kM").textContent=A("m");$("kC").textContent=A("c");$("kT").textContent=A("t");
   // per area
-  const areas=[...new Set(loadRecs().map(x=>x.area))];
+  const areas=[...new Set(recordsCache.map(x=>x.area).filter(Boolean))];
   $("areaBars").innerHTML=areas.length?areas.map(a=>{
-    const l=loadRecs().filter(x=>x.area===a),v=avg(l.map(x=>x.t));
-    return `<div class="brow"><span>${H(a.split(" ")[0])} (${l.length})</span><div class="btrack"><i style="width:${v/5*100}%;background:${col(v)}"></i></div><span>${v.toFixed(2)}</span></div>`;
-  }).join(""):'<div class="empty">Belum ada data.</div>';
+    const l=recordsCache.filter(x=>x.area===a),v=avg(l.map(x=>x.t));
+    return `<div class="brow"><span>${H(a.split(" ")[0])} (${l.length})</span><div class="btrack"><i style="width:${Math.min(100,v/5*100)}%;background:${col(v)}"></i></div><span>${v.toFixed(2)}</span></div>`;
+  }).join(""):'<div class="empty">Belum ada data di Google Sheet.</div>';
   // per trainer
   const by={};list.forEach(x=>(by[x.trainer]=by[x.trainer]||[]).push(x));
   const rows=Object.entries(by).map(([n,l])=>({n,c:l.length,f:avg(l.map(x=>x.f)),m:avg(l.map(x=>x.m)),co:avg(l.map(x=>x.c)),t:avg(l.map(x=>x.t))})).sort((a,b)=>b.t-a.t);
-  $("tTrainer").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${H(r.n)}</td><td>${r.c}</td><td>${r.f.toFixed(2)}</td><td>${r.m.toFixed(2)}</td><td>${r.co.toFixed(2)}</td><td><span class="chip" style="background:${col(r.t)}">${r.t.toFixed(2)}</span></td></tr>`).join(""):'<tr><td colspan="7" class="empty">Belum ada data. Isi form evaluasi terlebih dahulu.</td></tr>';
+  $("tTrainer").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${H(r.n)}</td><td>${r.c}</td><td>${r.f.toFixed(2)}</td><td>${r.m.toFixed(2)}</td><td>${r.co.toFixed(2)}</td><td><span class="chip" style="background:${col(r.t)}">${r.t.toFixed(2)}</span></td></tr>`).join(""):'<tr><td colspan="7" class="empty">Belum ada data evaluasi.</td></tr>';
   // terbaru
-  const rec=[...list].sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||b.id.localeCompare(a.id)).slice(0,15);
-  $("tRecent").innerHTML=rec.length?rec.map(x=>`<tr><td>${H(x.tanggal)}</td><td>${H(x.trainer)}</td><td>${H(x.outlet)}</td><td>${H(x.area.split(" ")[0])}</td><td><span class="chip" style="background:${col(x.t)}">${x.t.toFixed(2)}</span></td><td><button class="btn-secondary" style="padding:4px 10px" data-del="${H(x.id)}">Hapus</button></td></tr>`).join(""):'<tr><td colspan="6" class="empty">Belum ada kunjungan.</td></tr>';
+  const rec=[...list].sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.id).localeCompare(String(a.id))).slice(0,15);
+  $("tRecent").innerHTML=rec.length?rec.map(x=>`<tr><td>${H(x.tanggal)}</td><td>${H(x.trainer)}</td><td>${H(x.outlet)}</td><td>${H(x.area.split(" ")[0])}</td><td><span class="chip" style="background:${col(x.t)}">${x.t.toFixed(2)}</span></td></tr>`).join(""):'<tr><td colspan="5" class="empty">Belum ada kunjungan tercatat.</td></tr>';
 }
 $("fArea").onchange=renderDash;$("fCari").oninput=renderDash;
-$("tRecent").addEventListener("click",e=>{
-  const id=e.target.dataset.del;if(!id||!confirm("Hapus data ini dari dashboard (perangkat ini saja)?"))return;
-  try{localStorage.setItem(KEY,JSON.stringify(loadRecs().filter(x=>x.id!==id)));}catch(x){}updateCount();renderDash();
-});
-$("dClear").onclick=()=>{if(confirm("Hapus SEMUA data dashboard di perangkat ini? Data di Google Sheet tidak terhapus.")){try{localStorage.removeItem(KEY)}catch(e){}updateCount();renderDash();}};
 </script>
 </body>
 </html>
