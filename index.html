@@ -90,3 +90,678 @@ button{position:relative;overflow:hidden;border:none;border-radius:14px;padding:
 button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-3px);box-shadow:0 10px 22px rgba(242,106,18,.30)}
 button:active:not(:disabled){transform:translateY(0) scale(.96)}
 .btn-primary{background:linear-gradient(135deg,var(--orange),var(--red));color:#fff;box-shadow:0 6px 16px rgba(242,106,18,.3)}
+.btn-outline{background:#eaf8ee;color:#157a33;border:1.5px solid var(--green)}
+.btn-secondary{background:#f3ebe1;color:var(--ink)}
+button:disabled{opacity:.6;cursor:wait}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+.btn-outline .ripple,.btn-secondary .ripple{background:rgba(0,0,0,.14)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.btn-primary.loading::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-card{background:var(--card);border-radius:22px;padding:22px;margin-top:20px;display:none;box-shadow:0 10px 26px rgba(160,100,40,.12)}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.score-box{border-radius:18px;padding:14px;text-align:center;background:#fff8ef;color:var(--muted);font-size:.85rem;border:1.5px solid var(--line);border-bottom:5px solid var(--c)}
+.score-box:nth-child(1){--c:var(--orange)}.score-box:nth-child(2){--c:var(--red)}.score-box:nth-child(3){--c:var(--green)}.score-box:nth-child(4){--c:var(--yellow)}
+.score-val{font-family:var(--head);font-size:2rem;font-weight:800;color:var(--ink);line-height:1.2}
+.status{padding:10px 14px;border-radius:12px;font-weight:700;font-size:.9rem;margin:4px 0 14px}.status.ok{background:#e8f6ec;color:#157a33}.status.err{background:#fdecee;color:#b3162c}.status.wait{background:#fff6dd;color:#8a6200}
+pre{background:#fff8ef;border:1px solid var(--line);color:var(--ink);padding:16px;border-radius:14px;overflow-x:auto;font-size:.85rem;white-space:pre-wrap}
+.progress{position:fixed;left:var(--side);right:0;bottom:0;background:rgba(43,48,66,.93);backdrop-filter:blur(6px);padding:10px 22px calc(10px + env(safe-area-inset-bottom,0px));z-index:10;display:none}
+.progress.on{display:block}
+.progress-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px;color:#eef0f7;font-size:.85rem;font-weight:700}
+.bar{flex:1;height:10px;background:rgba(255,255,255,.16);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--yellow),var(--green));transition:width .25s}
+/* dashboard */
+.d-head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.d-head h2{margin:0;font-family:var(--head);font-size:1.6rem;color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}.filters select,.filters input{width:auto;min-width:160px;padding:9px 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 20px rgba(160,100,40,.1);border-top:5px solid var(--c)}
+.kpi span{font-size:.8rem;color:var(--muted);font-weight:700}.kpi b{display:block;font-family:var(--head);font-size:2rem;line-height:1.15}
+.kpi:nth-child(1){--c:var(--yellow)}.kpi:nth-child(2){--c:var(--orange)}.kpi:nth-child(3){--c:var(--red)}.kpi:nth-child(4){--c:var(--green)}.kpi:nth-child(5){--c:#5b6bd6}
+.panel{background:#fff;border-radius:22px;padding:18px 20px;margin-bottom:16px;box-shadow:0 8px 22px rgba(160,100,40,.1)}
+.panel h3{margin:0 0 12px;font-family:var(--head);font-size:1.15rem}
+.brow{display:grid;grid-template-columns:120px 1fr 42px;gap:10px;align-items:center;margin:8px 0;font-size:.88rem;font-weight:700}
+.btrack{height:14px;background:#f6ece0;border-radius:8px;overflow:hidden}.btrack i{display:block;height:100%;border-radius:8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#fff6ea}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:.8rem;color:#fff}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.sync-note{font-size:.8rem;color:var(--muted);margin-left:auto}
+
+/* ===== CARD HOVER ===== */
+.section-card,.kpi,.panel,.guide,.score-box{transition:transform .25s ease,box-shadow .25s ease}
+.section-card:hover,.kpi:hover,.panel:hover,.guide:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(160,100,40,.22)}
+.score-box:hover{transform:translateY(-4px) scale(1.03)}
+
+/* ===== SKELETON SHIMMER ===== */
+.shimmer-host{position:relative;overflow:hidden;pointer-events:none}
+.shimmer-host::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,#f3e6d6 25%,#fff3e2 50%,#f3e6d6 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.tw.shimmer-host{min-height:110px}
+#areaBars.shimmer-host{min-height:70px}
+#summaryOutput.shimmer-host{min-height:120px}
+
+/* ===== LOGIN OVERLAY ===== */
+.login-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0,rgba(242,106,18,.30),transparent 65%),linear-gradient(160deg,var(--hero),#1e2230);transition:opacity .3s ease,visibility .3s ease}
+.login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.login-card{width:100%;max-width:410px;background:var(--card);border-radius:26px;padding:28px 26px 24px;box-shadow:0 22px 50px rgba(0,0,0,.38);position:relative;overflow:hidden;animation:in .35s ease}
+.login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--orange) 0 40%,var(--red) 40% 75%,var(--green) 75%)}
+.login-head{text-align:center;margin-bottom:20px}
+.login-head img{width:64px;height:64px;border-radius:16px;background:#fffaf4;border:1.5px solid var(--line);padding:6px;object-fit:contain;box-shadow:0 6px 16px rgba(160,100,40,.15);margin-bottom:10px}
+.login-head h2{margin:0;font-family:var(--head);font-size:1.5rem;font-weight:800;color:var(--ink);line-height:1.2}
+.login-head p{margin:4px 0 0;font-size:.86rem;color:var(--muted)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:46px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:none;padding:6px 10px;border-radius:10px;font-size:.88rem;color:var(--muted);box-shadow:none}
+.pw-toggle:hover:not(:disabled){transform:translateY(-50%);box-shadow:none;color:var(--orange);background:rgba(242,106,18,.08)}
+.pw-toggle:active:not(:disabled){transform:translateY(-50%) scale(.95)}
+.login-err{display:none;background:#fdecee;color:#b3162c;padding:10px 12px;border-radius:12px;font-size:.84rem;font-weight:700;margin-bottom:14px;border:1px solid #f8cbd0}
+.login-err.on{display:block}
+.btn-block{width:100%;justify-content:center;display:inline-flex;align-items:center;margin-top:4px}
+.login-foot{margin-top:16px;text-align:center;font-size:.78rem;color:var(--muted)}
+
+@media(max-width:860px){
+  .burger{display:block}.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:12px 0 30px rgba(0,0,0,.3)}
+  .scrim.open{display:block}main{margin-left:0;padding:66px 14px 100px}.progress{left:0;padding-inline:14px}
+}
+@media(max-width:560px){.scale-row{padding-left:0}.scale-opt span{width:40px;height:40px}.section-card{padding:18px 16px 8px}.brow{grid-template-columns:90px 1fr 38px}.login-card{padding:24px 20px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="locked">
+
+<!-- ============ LOGIN OVERLAY ============ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-head">
+      <img src="pt-olah-kuliner-nusantara-geprekin.png" alt="Logo Geprekin Aja" />
+      <h2>Login Koordinator</h2>
+      <p>Evaluasi Kinerja Trainer &amp; Validasi Outlet</p>
+    </div>
+
+    <div class="login-err" id="loginErr" role="alert"></div>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label class="field-label" for="loginUser">Username / Email <span class="req">*</span></label>
+        <input type="text" id="loginUser" required placeholder="Masukkan username atau email..." />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="loginPass">Password <span class="req">*</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" required placeholder="Masukkan password..." />
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Tampilkan password">👁️</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary btn-block" id="btnLogin">Masuk ke Sistem</button>
+    </form>
+
+    <div class="login-foot">PT Olah Kuliner Nusantara • Geprekin Aja</div>
+  </div>
+</div>
+
+<button class="burger" id="burger" aria-label="Menu">☰</button>
+<div class="scrim" id="scrim"></div>
+<aside class="side" id="side">
+  <div class="brand">
+    <img src="pt-olah-kuliner-nusantara-geprekin.png" alt="Logo Geprekin Aja" />
+    <b>KOORDINATOR TRAINER <small>Geprekin Aja</small></b>
+  </div>
+  <div class="user-box" id="sideUserBox" style="display:none">
+    Masuk sebagai:<strong id="sideUserName">-</strong>
+  </div>
+  <nav class="nav">
+    <div class="nav-l">MENU</div>
+    <a data-view="form" class="on">📝 Form Evaluasi</a>
+    <a data-view="dash">📊 Dashboard Rekap</a>
+    <div class="nav-l">PINTASAN</div>
+    <a id="goTop">⬆️ Ke Atas</a>
+    <a id="navCsv">⬇️ Unduh Semua Rekap</a>
+    <a id="navLogout" class="logout">🚪 Keluar Akun</a>
+  </nav>
+  <div class="side-foot">Total rekap tersinkron<b id="sideCount">0</b>kunjungan tercatat</div>
+</aside>
+
+<main><div class="wrap">
+
+<header class="hero">
+  <h1>Evaluasi Kinerja Trainer</h1>
+  <p>Formulir Kunjungan &amp; Validasi Outlet</p>
+  <div class="stripe"></div>
+</header>
+
+<!-- ============ VIEW FORM ============ -->
+<section class="view on" id="v-form">
+  <div class="guide">
+    <strong class="t">Panduan penilaian saat kunjungan &amp; validasi outlet</strong>
+    <ul>
+      <li><span class="n">1</span><span><b>Sangat Tidak Sesuai / Belum Dijalankan</b> – pelanggaran standar, tidak ada bukti pelaksanaan, atau butuh pendampingan penuh segera</span></li>
+      <li><span class="n">2</span><span><b>Kurang Sesuai / Masih Banyak Kekurangan</b> – dijalankan sebagian kecil, banyak koreksi teknis/prosedural saat validasi</span></li>
+      <li><span class="n">3</span><span><b>Cukup Sesuai / Standar Dasar Terpenuhi</b> – sudah sesuai alur umum, konsistensi atau ketepatan detail perlu ditingkatkan</span></li>
+      <li><span class="n">4</span><span><b>Sesuai / Baik &amp; Terkendali</b> – konsisten sesuai SOP/arahan, hanya perlu penyempurnaan minor</span></li>
+      <li><span class="n">5</span><span><b>Sangat Sesuai / Sangat Optimal</b> – sangat konsisten, akurat, rapi, dan jadi contoh praktik baik di outlet</span></li>
+    </ul>
+  </div>
+
+  <form id="evalForm">
+    <div class="section-card s-id">
+      <h2 class="section-title">Bagian 1: Identitas Kunjungan</h2>
+      <div class="field"><label class="field-label" for="email">Email <span class="req">*</span></label>
+        <input type="email" id="email" name="email" required placeholder="nama@email.com" /></div>
+      <div class="field"><label class="field-label" for="trainer">Nama Trainer <span class="req">*</span></label>
+        <select id="trainer" name="trainer" required><option value="">-- Pilih Nama Trainer --</option></select></div>
+      <div class="field"><label class="field-label">Area <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-pill"><input type="radio" name="area" value="RAFFAEL PRADITO SETIA UTAMA" required /> RAFFAEL PRADITO SETIA UTAMA</label>
+          <label class="radio-pill"><input type="radio" name="area" value="ZAHRA IKHTIARA SYABIL" /> ZAHRA IKHTIARA SYABIL</label>
+          <label class="radio-pill"><input type="radio" name="area" value="RISCA EDITALIA" /> RISCA EDITALIA</label>
+        </div></div>
+      <div class="field"><label class="field-label" for="outlet">Nama Outlet GO <span class="req">*</span></label>
+        <input type="text" id="outlet" name="outlet" required placeholder="Contoh: Geprekinaja Sidoarjo..." /></div>
+      <div class="field"><label class="field-label" for="tanggal">Tanggal <span class="req">*</span></label>
+        <input type="date" id="tanggal" name="tanggal" required /></div>
+    </div>
+
+    <div class="section-card s-func">
+      <h2 class="section-title">Functional Competency</h2>
+      <p class="section-focus">Fokus validasi saat visit outlet: ketepatan teknis SOP, kesiapan fasilitas/utilitas/equipment/alur training &amp; ketertiban administrasi &amp; promo.</p>
+      <div id="functionalContainer"></div>
+    </div>
+    <div class="section-card s-mgr">
+      <h2 class="section-title">Managerial Competency</h2>
+      <p class="section-focus">Fokus validasi saat visit outlet: kejelasan pembagian jobdesk, perencanaan &amp; action plan, penyesuaian metode berdasarkan karakteristik peserta, koordinasi tim/pihak terkait, serta tindak lanjut validasi.</p>
+      <div id="managerialContainer"></div>
+    </div>
+    <div class="section-card s-core">
+      <h2 class="section-title">Core Competency</h2>
+      <p class="section-focus">Fokus validasi saat visit outlet: etika, kedisiplinan &amp; ketepatan waktu, kejujuran/integritas administrasi &amp; konsistensi pada standar, sikap positif, serta tanggung jawab.</p>
+      <div id="coreContainer"></div>
+    </div>
+
+    <div class="section-card s-id">
+      <div class="field"><label class="field-label" for="catatan">Catatan Observasi / Action Plan Visit (Opsional)</label>
+        <textarea id="catatan" name="catatan" rows="3" placeholder="Tuliskan temuan utama, bagian yang perlu re-training, atau target tindak lanjut..."></textarea></div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="btnSubmit">Kirim &amp; Hitung Skor</button>
+        <button type="button" id="btnCsv" class="btn-outline">Unduh Rekap CSV</button>
+        <button type="reset" id="btnReset" class="btn-secondary">Kosongkan Formulir</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="resultCard" class="result-card">
+    <h2 class="section-title" style="color:var(--green)">Hasil Rekap Evaluasi</h2>
+    <div class="score-grid">
+      <div class="score-box"><div>Rata-rata Functional</div><div id="avgFunctional" class="score-val">0.00</div></div>
+      <div class="score-box"><div>Rata-rata Managerial</div><div id="avgManagerial" class="score-val">0.00</div></div>
+      <div class="score-box"><div>Rata-rata Core</div><div id="avgCore" class="score-val">0.00</div></div>
+      <div class="score-box"><div>Rata-rata Total</div><div id="avgTotal" class="score-val">0.00</div></div>
+    </div>
+    <div id="sendStatus" class="status wait" role="status">Menunggu pengiriman...</div>
+    <div class="actions"><button type="button" id="btnCopy" class="btn-primary">Salin Ringkasan Teks</button>
+      <button type="button" class="btn-outline" data-view="dash">Lihat Dashboard</button></div>
+    <pre id="summaryOutput"></pre>
+  </div>
+</section>
+
+<!-- ============ VIEW DASHBOARD ============ -->
+<section class="view" id="v-dash">
+  <div class="d-head">
+    <h2>📊 Dashboard Rekap Evaluasi</h2>
+    <div class="filters">
+      <select id="fArea"><option value="">Semua Area</option><option>RAFFAEL PRADITO SETIA UTAMA</option><option>ZAHRA IKHTIARA SYABIL</option><option>RISCA EDITALIA</option></select>
+      <input type="text" id="fCari" placeholder="Cari trainer / outlet..." />
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>Total Kunjungan</span><b id="kN">0</b></div>
+    <div class="kpi"><span>Rata-rata Functional</span><b id="kF">-</b></div>
+    <div class="kpi"><span>Rata-rata Managerial</span><b id="kM">-</b></div>
+    <div class="kpi"><span>Rata-rata Core</span><b id="kC">-</b></div>
+    <div class="kpi"><span>Rata-rata Total</span><b id="kT">-</b></div>
+  </div>
+  <div class="panel"><h3>Rata-rata Skor per Area</h3><div id="areaBars"></div></div>
+  <div class="panel"><h3>Peringkat Trainer</h3><div class="tw"><table><thead><tr><th>#</th><th>Trainer</th><th>Visit</th><th>Func</th><th>Mgr</th><th>Core</th><th>Total</th></tr></thead><tbody id="tTrainer"></tbody></table></div></div>
+  <div class="panel"><h3>Kunjungan Terbaru</h3><div class="tw"><table><thead><tr><th>Tanggal</th><th>Trainer</th><th>Outlet</th><th>Area</th><th>Total</th></tr></thead><tbody id="tRecent"></tbody></table></div></div>
+  <div class="actions">
+    <button class="btn-outline" id="dRefresh">🔄 Sinkronkan Ulang</button>
+    <button class="btn-outline" id="dCsv">Unduh Semua Rekap (CSV)</button>
+    <span class="sync-note" id="syncStatus">Sumber data: Google Sheet</span>
+  </div>
+</section>
+
+</div></main>
+
+<div class="progress" id="progress"><div class="progress-in"><span id="progText">0 / 45 terjawab</span><div class="bar"><i id="progBar"></i></div></div></div>
+
+<script>
+// ====== PENGATURAN ======
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbw76f7eqW6UoasuK1v56UwvFOw6FKMyrKb3kKToGIBWrlTGXgzJvSOilPwEzg8ISkU/exec";
+// ========================
+
+const trainers=["DAMAI SRIJAYA PUTRA ANDIKA","Agus Nugroho","Abdul Deris","Galih ferdynata","MU’ALIFAH TAMAMA ALVIRA","Ahmad Syu Aidi Zamzama","Hitwati imaninah","Muhammad Fahrul Fachrezy","Aisyah Rahmawati","Muhamad Danil Muzakki","Nadinda Salsa Sholehah","ALAN NUR RIZQI","Syakirah Nur Ardhiyah","Ach Angga Irawan","Bagas Alif Nurramadhani","FATIMAH AZZAHRA","Achmad Yusuf Muzacky","DIMAS SUBAKTI","MUHAMMAD PRATAMA SETIA","Aldi Afandi","Fani Dwi Lestari","Ahmad Sarifudin","Ayu Flamitha","GHAZA SANDRO GYMNASTIAR","Dimas Andriyanto","Bangkit Satrio Agung","GILANG CAHYA FITRAH","Doni Alvianto","Davit","HARIS TAUPIK","Eka Wahyu Dicky Lutfianto","Deva Rinda Maindirina","Irsyadil Fikri","Hafidz Ilham Maulana","Moch Febrianto","M Iqbal Kurniawan","Haris Pratama","Farrel Hartanta Yudiono","Moch NAZRIL","Jamaluddin Hamid","Febriani Failennisa'","Mochamad Rizki Maulana","Lenny Marlina","Galang Dwi Cahyo","Mohammad Robben","M. Iksal Saputra","Inayah Rahma Kamilia","MUHAMMAD ABDUL RIFQI","M.Galang Setiawan","Jerremy Eky","Muhammad Hilal","Md. Tengku Hafidz Firmansyah","Khusni Mujazin","MUKHAMMAD AFDLAL SYAFA'AT","Moch. Dava Dwitama","M.Hasbibolla","Nadin Agustin","Mochammad April Maulana","Moh Rizal Hidayatullah","NOUFAL FIKRI ERSANDI","Muhamad Agung Hernawan","Muhamad Nur Wahid","reva eka pradita junianto","Muhammad Tegar Dwi Seprianto","Mukhammad Royhan Alfiansyah","Sandi Anugerah Wijaya","Nur Cholifah","Pangestu Tri Mulyo","sofia namira","Ongky Pramuja","Rafli Zahir Ramadhani","Umar Abdul Aziz","Putri Anggraini","Ricky Pratama Putra","YUDISTIRA DWIKI NUGRAHA","Raihan Santoso","Safi\"i Rengga Pratama","Zuqnii Lasadin","Rian Nurwahid Hazsym","Wahidverbian","M. RIDLO SAPUTRA","Rizal Ifansyah","Wahyu Prastiyo Wibowo","M. MAULANA HASANUDDIN","Rudini Taneo","Achmad Wahyu Nurcahya","RYAN YOGA PANGESTU","Shinta Puspitasari","Muhammad Ainur Rahim","RIZAL HIBRAN","Siti Khoiriyah","Hasan Basri","HANI ISNANING TIYAS","Yudi Hendrawan","Rijal Oktapani"];
+
+const functionalQuestions=[
+"Kesesuaian grooming tim & trainee di outlet (rambut, kuku, hijab, kerapian baju, tidak berkumis/jenggot, bersepatu, tidak bau badan) terhadap standar yang berlaku?",
+"Ketepatan pelaksanaan SOP produksi inti di floor (goreng ayam/breading/gramasi/thawing FIFO, takaran & wrapping nasi, sambal, Gangnam & saus, serta display/penyajian produk)?",
+"Kesesuaian penerapan prinsip Clean As You Go dan speed kerja di area produksi maupun pelayanan selama jam operasional terpantau?",
+"Kesiapan fisik bangunan dan rombong outlet (struktur aman, lantai/dinding/plafon bersih dan tidak rusak, Rolling door/kunci sudah duplikat, penerangan/neon sign/baliho, serta pemanas display)?",
+"Kelayakan dan keamanan instalasi kelistrikan outlet (meteran tidak gabung pemilik kontrakan, daya 1.300 volt sesuai, MCB/panel aman, tidak ada kabel terbuka, serta lampu/blower/lampu display/colokan freezer menyala normal)?",
+"Kelancaran instalasi air dan sanitasi outlet (ketersediaan air bersih dari PDAM/Sanyo, tidak ada kebocoran pipa, saluran pembuangan tidak tersumbat, serta toilet dan air wastafel berfungsi)?",
+"Ketertiban pencocokan bahan baku dan equipment yang datang dengan surat jalan sebelum dilakukan checklist penerimaan barang?",
+"Kerapian penataan layout outlet, uji kelayakan equipment, serta kelengkapan cetak/laminating SOP, tata tertib, peringatan, dan label rak gudang?",
+"Kesiapan dan ketepatan tools marketing (brosur, banner pohon, stand banner) serta penyiapan lunch box (termasuk target minimal 3.000 pcs menjelang GO) dan dokumentasi final check (video kesiapan & foto tampak depan)?",
+"Ketepatan penerapan mekanisme promo Grand Opening / promo 6.900 di lapangan (khusus menu geprek, offline, antre/ditunggu, batas maksimal 2 box per transaksi, dan ayam digeprek di dalam lunch box)?",
+"Ketepatan pelaksanaan alur opening hingga closing outlet (persiapan opening, overhandle antar-shift, pembersihan equipment & rombong, hingga laporan closing harian) sesuai standar operasional?",
+"Ketepatan pengisian administrasi outlet harian (DSC untuk omset, sold items, dan inventory harian; logbook; pencatatan non-tunai/pengeluaran/pembelian)?",
+"Ketepatan waktu dan ketertiban setoran harian (setoran Sales S1 maksimal pukul 15.00 WIB dan Sales S2 maksimal H+1 pukul 09.00 WIB)?",
+"Ketepatan penerapan alur 4 Step Training (Prepare, Present, Try Out, Follow Up) serta Six Step Kasir dan alur overhandle / closing outlet?",
+"Ketepatan pelaksanaan validasi SOP, re-training (jika nilai validasi di bawah 3,5 atau pemahaman belum mendalam), serta ketuntasan post test sesuai alur pelatihan di outlet?"];
+
+const managerialQuestions=[
+"Kejelasan pembagian jobdesk tiap individu dan pemahaman tim terhadap peran masing-masing saat briefing, persiapan Pra-GO, maupun operasional harian?",
+"Kematangan perencanaan sesi pelatihan/operasional (struktur alur kegiatan jelas dan tersedia action plan yang siap dijalankan ketika muncul kendala di lapangan)?",
+"Ketepatan pemilihan metode training (discussion/class room, e-learning, simulations/role play, demonstrasi, atau kombinasi) sesuai kebutuhan materi dan kondisi outlet?",
+"Ketepatan penyesuaian pendekatan dan metode berdasarkan latar belakang pengalaman peserta (misalnya role play/simulasi terarah bagi peserta berpengalaman atau penguatan bertahap bagi pemula)?",
+"Ketepatan penyesuaian komunikasi, pendampingan, dan metode berdasarkan usia peserta (termasuk perhatian khusus untuk peserta usia 30–40+ tahun hingga batas maksimal 45 tahun agar pembelajaran tetap efektif)?",
+"Efektivitas koordinasi internal tim di outlet (sinkronisasi antar-shift, kelancaran handling tim, dan kejelasan alur kerja selama persiapan hingga hari pembukaan)?",
+"Ketepatan pelaksanaan briefing tim (mencakup cara sebar brosur, pemasangan banner pohon, pembagian jobdesk, ketentuan promo, dan agenda kegiatan Pra-GO)?",
+"Kesiapan dan fungsi alat pemantauan operasional (seperti instalasi CCTV yang siap saat GO dan terhubung ke ponsel leader serta SPV)?",
+"Kelengkapan pemenuhan perizinan lingkungan setempat (RT/RW, izin usaha, serta iuran bulanan sampah dan keamanan) yang dikawal oleh leader?",
+"Apakah Trainer Konsisten Dalam Menjaga suasana kelas?",
+"Ketepatan pengelolaan alur pemenuhan crew (koordinasi jalur HC Recruitment untuk GO Non-Organik dan jalur Operation via job trial / walk-in interview untuk existing & GO Organik, termasuk penjadwalan oleh SPV)?",
+"Konsistensi pelaksanaan pendampingan re-training dan validasi ulang apabila hasil validasi SOP berada di bawah 3,5 atau masih ada bagian SOP yang belum dipahami mendalam?",
+"Efektivitas fungsi leader sebagai pelatih dalam membimbing crew baru, crew existing, serta melakukan pendampingan leader baru di lapangan?",
+"Kecepatan dan ketepatan leader mengaktifkan action plan serta menjaga stabilitas kerja tim saat terjadi kendala teknis atau operasional mendadak saat visit?",
+"Keteraturan pelaporan dan pembaruan (update) progress serta kondisi outlet secara berkala kepada atasan/SPV selama proses training maupun Grand Opening?"];
+
+const coreQuestions=[
+"Ketepatan waktu kehadiran dan kedisiplinan jadwal kerja tim/leader/trainer sesuai jam mulai sesi atau shift yang ditetapkan?",
+"Kesiapan awal sebelum memulai aktivitas (materi, perlengkapan, equipment, dan kesiapan diri sudah disiapkan sebelum jam mulai)?",
+"Konsisten dalam Hal pengisian inventori harian?",
+"Kejujuran dan ketelitian dalam pelaporan operasional/administrasi harian (DSC, stok/inventory, setoran, dan kondisi riil outlet tanpa menutupi masalah)?",
+"Konsistensi berpegang pada standar perusahaan (fokus pada standar SOP dan rubrik penilaian, bukan gaya pribadi atau kebiasaan tidak standar)?",
+"Konsistensi pengawasan pasca-training di lapangan (menjaga keberlanjutan kebiasaan kerja sesuai standar setelah sesi pelatihan selesai)?",
+"Kemampuan menjaga komunikasi yang jelas, sopan, dan inklusif saat mengajar, memberi instruksi, maupun berkoordinasi di outlet?",
+"Kemampuan menjaga motivasi, antusiasme, dan kesabaran saat mendampingi trainee atau tim di lapangan?",
+"Tingkat interaksi aktif dan dua arah antara trainer/leader dengan trainee/crew selama proses pembelajaran dan praktik kerja?",
+"Kejelasan penyampaian dan tingkat pemahaman trainee/crew terhadap penjelasan yang diberikan saat validasi langsung di outlet?",
+"Keadilan dan ketegasan dalam menegakkan aturan operasional maupun ketentuan promo (seperti antrean dan batas maksimal pembelian promo) tanpa diskriminasi?",
+"Pemanfaatan waktu luang secara produktif (mengisi waktu kosong dengan aktivitas bermanfaat seperti merapikan area atau menyiapkan perlengkapan kerja)?",
+"Sikap terbuka dan positif terhadap feedback, hasil validasi, serta koreksi perbaikan di lapangan?",
+"Etika dan sikap saling menghargai antaranggota tim (termasuk terhadap rekan/peserta dengan latar belakang, usia, atau pengalaman yang berbeda)?",
+"Rasa tanggung jawab penuh terhadap kelancaran proses pelatihan dan jalannya operasional/pembukaan outlet hingga tuntas?"];
+
+const TOTAL=functionalQuestions.length+managerialQuestions.length+coreQuestions.length;
+const $=id=>document.getElementById(id);
+$("progText").textContent="0 / "+TOTAL+" terjawab";
+
+/* ===== Autentikasi Login (Ambil & Verifikasi dari Tab Users di Google Sheet) ===== */
+const AUTH_KEY="evalTrainerAuthSession";
+let currentSession=null,loggingIn=false;
+
+function prefillFromSession(sess){
+  if(!sess)return;
+  if($("email")&&sess.email)$("email").value=sess.email;
+  if(sess.name){
+    const r=document.querySelector(`input[name="area"][value="${sess.name}"]`);
+    if(r)r.checked=true;
+  }
+}
+
+function applySession(sess){
+  currentSession=sess&&sess.user?sess:null;
+  const screen=$("loginScreen");
+  if(currentSession){
+    screen.classList.add("hidden");
+    document.body.classList.remove("locked");
+    $("sideUserBox").style.display="block";
+    $("sideUserName").textContent=currentSession.name||currentSession.user.toUpperCase();
+    prefillFromSession(currentSession);
+  }else{
+    screen.classList.remove("hidden");
+    document.body.classList.add("locked");
+    $("sideUserBox").style.display="none";
+    $("sideUserName").textContent="-";
+  }
+}
+
+try{
+  applySession(JSON.parse(sessionStorage.getItem(AUTH_KEY)||"null"));
+}catch(e){
+  applySession(null);
+}
+
+$("pwToggle").addEventListener("click",()=>{
+  const inp=$("loginPass"),isPw=inp.type==="password";
+  inp.type=isPw?"text":"password";
+  $("pwToggle").textContent=isPw?"🙈":"👁️";
+});
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(loggingIn)return;
+  const u=$("loginUser").value.trim();
+  const p=$("loginPass").value;
+  const err=$("loginErr"),btn=$("btnLogin");
+  err.classList.remove("on");
+
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0){
+    err.textContent="SCRIPT_URL belum diatur pada index.html.";
+    err.classList.add("on");
+    return;
+  }
+
+  loggingIn=true;
+  btn.disabled=true;
+  btn.classList.add("loading");
+  btn.textContent="Memverifikasi...";
+
+  try{
+    const resp=await fetch(SCRIPT_URL,{
+      method:"POST",
+      body:JSON.stringify({action:"login",identifier:u,password:p})
+    });
+    const res=await resp.json();
+
+    if(res&&res.ok&&res.user){
+      const sess={
+        user:res.user.user||u,
+        email:res.user.email||"",
+        name:res.user.name||"",
+        loginAt:Date.now()
+      };
+      sessionStorage.setItem(AUTH_KEY,JSON.stringify(sess));
+      $("loginPass").value="";
+      applySession(sess);
+    }else if(res&&res.ok&&!res.user){
+      err.textContent="Apps Script belum diperbarui. Pastikan pilih 'Versi baru' saat Terapkan.";
+      err.classList.add("on");
+    }else{
+      err.textContent=(res&&res.error)||"Username/email atau password tidak sesuai.";
+      err.classList.add("on");
+    }
+  }catch(netErr){
+    err.textContent="Gagal terhubung ke server. Periksa koneksi internet atau akses Web App.";
+    err.classList.add("on");
+  }finally{
+    loggingIn=false;
+    btn.disabled=false;
+    btn.classList.remove("loading");
+    btn.textContent="Masuk ke Sistem";
+  }
+});
+
+$("navLogout").addEventListener("click",()=>{
+  if(!confirm("Keluar dari sesi akun ini?"))return;
+  sessionStorage.removeItem(AUTH_KEY);
+  if($("email"))$("email").value="";
+  document.querySelectorAll('input[name="area"]').forEach(r=>{r.checked=false;});
+  closeSide();
+  applySession(null);
+});
+
+/* ===== Navigasi sidebar + PAGE TRANSITION ===== */
+function show(v){
+  const cur=document.querySelector(".view.on"),next=$("v-"+v);
+  document.querySelectorAll(".nav a[data-view]").forEach(a=>a.classList.toggle("on",a.dataset.view===v));
+  $("progress").classList.toggle("on",v==="form");
+  closeSide();
+  if(cur===next){window.scrollTo({top:0,behavior:"smooth"});return;}
+  cur.classList.add("leaving");
+  setTimeout(()=>{
+    cur.classList.remove("on","leaving");
+    next.classList.add("on");
+    window.scrollTo({top:0});
+    if(v==="dash")syncAndRenderDash();
+  },220);
+}
+document.querySelectorAll("[data-view]").forEach(a=>a.addEventListener("click",()=>show(a.dataset.view)));
+function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open");document.body.classList.remove("menu-open");$("burger").textContent="☰";}
+$("burger").onclick=()=>{const o=$("side").classList.toggle("open");$("scrim").classList.toggle("open",o);document.body.classList.toggle("menu-open",o);$("burger").textContent=o?"✕":"☰";};
+$("scrim").onclick=closeSide;
+$("goTop").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});closeSide();};
+$("progress").classList.add("on");
+
+/* ===== Efek ripple di semua tombol ===== */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height);
+  const d=document.createElement("span");d.className="ripple";
+  d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+  b.appendChild(d);setTimeout(()=>d.remove(),600);
+});
+
+/* ===== Skeleton shimmer ===== */
+const skel=on=>document.querySelectorAll("#resultCard .score-val,#summaryOutput").forEach(e=>e.classList.toggle("shimmer-host",on));
+function setDashShimmer(on){
+  const hosts=document.querySelectorAll("#v-dash .kpi b,#v-dash #areaBars,#v-dash .tw");
+  hosts.forEach(h=>h.classList.toggle("shimmer-host",on));
+}
+
+/* ===== Form ===== */
+const trainerSelect=$("trainer");
+trainers.forEach((name,idx)=>{const o=document.createElement("option");o.value=name;o.textContent=`${idx+1}. ${name}`;trainerSelect.appendChild(o);});
+
+function renderScaleQuestions(prefix,questions,containerId){
+  const container=$(containerId);
+  questions.forEach((q,index)=>{
+    const name=`${prefix}_${index+1}`;
+    const item=document.createElement("div");item.className="question-item";
+    let radios="";
+    for(let v=1;v<=5;v++){radios+=`<label class="scale-opt"><input type="radio" name="${name}" value="${v}" required /><span>${v}</span></label>`;}
+    item.innerHTML=`<div class="q-text"><span class="q-no">${index+1}</span><span>${q} <span class="req">*</span></span></div>
+      <div class="scale-row"><span class="scale-label-end">1 Sangat Tidak Sesuai</span><div class="scale-options">${radios}</div><span class="scale-label-end">5 Sangat Optimal</span></div>`;
+    container.appendChild(item);
+  });
+}
+renderScaleQuestions("func",functionalQuestions,"functionalContainer");
+renderScaleQuestions("mgr",managerialQuestions,"managerialContainer");
+renderScaleQuestions("core",coreQuestions,"coreContainer");
+
+function updateProgress(){
+  const a=document.querySelectorAll('#evalForm .scale-opt input:checked').length;
+  $("progText").textContent=a+" / "+TOTAL+" terjawab";
+  $("progBar").style.width=(a/TOTAL*100)+"%";
+}
+$("evalForm").addEventListener("change",updateProgress);
+
+function getSectionScores(prefix,count){
+  const vals=[];
+  for(let i=1;i<=count;i++){const c=document.querySelector(`input[name="${prefix}_${i}"]:checked`);if(c)vals.push(Number(c.value));}
+  return vals;
+}
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;}
+
+function buildSummaryData(){
+  const data=new FormData($("evalForm"));
+  const fScores=getSectionScores("func",functionalQuestions.length);
+  const mScores=getSectionScores("mgr",managerialQuestions.length);
+  const cScores=getSectionScores("core",coreQuestions.length);
+  const fAvg=avg(fScores),mAvg=avg(mScores),cAvg=avg(cScores),tAvg=avg([...fScores,...mScores,...cScores]);
+  const meta={email:data.get("email")||"-",trainer:data.get("trainer")||"-",area:data.get("area")||"-",outlet:data.get("outlet")||"-",tanggal:data.get("tanggal")||"-",catatan:(data.get("catatan")||"-").trim()||"-"};
+  const text=["=== REKAP EVALUASI KINERJA TRAINER ===",`Tanggal   : ${meta.tanggal}`,`Outlet GO : ${meta.outlet}`,`Area      : ${meta.area}`,`Trainer   : ${meta.trainer}`,`Email     : ${meta.email}`,"--------------------------------------",
+  `Rata-rata Functional Competency : ${fAvg.toFixed(2)} / 5.00`,`Rata-rata Managerial Competency : ${mAvg.toFixed(2)} / 5.00`,`Rata-rata Core Competency       : ${cAvg.toFixed(2)} / 5.00`,`Rata-rata Keseluruhan           : ${tAvg.toFixed(2)} / 5.00`,"--------------------------------------",`Catatan / Action Plan: ${meta.catatan}`].join("\n");
+  return {meta,fScores,mScores,cScores,fAvg,mAvg,cAvg,tAvg,text};
+}
+
+/* ===== State & Cache Data Dashboard dari Google Sheet ===== */
+const KEY="evalTrainerRecordsCache";
+let recordsCache=[];
+
+function readCache(){
+  try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}
+}
+function writeCache(list){
+  recordsCache=Array.isArray(list)?list:[];
+  try{localStorage.setItem(KEY,JSON.stringify(recordsCache));}catch(e){}
+  updateCount();
+}
+function updateCount(){
+  $("sideCount").textContent=recordsCache.length;
+}
+
+function normalizeRecord(raw,idx){
+  const f=Number(raw.f ?? raw.funcAvg ?? 0) || 0;
+  const m=Number(raw.m ?? raw.mgrAvg ?? 0) || 0;
+  const c=Number(raw.c ?? raw.coreAvg ?? 0) || 0;
+  const tRaw=Number(raw.t ?? raw.totalAvg);
+  const t=!Number.isNaN(tRaw)&&tRaw>0?tRaw:avg([f,m,c].filter(n=>n>0));
+  return {
+    id:String(raw.id || `${raw.tanggal || ""}-${raw.trainer || ""}-${idx}`),
+    tanggal:String(raw.tanggal || ""),
+    email:String(raw.email || ""),
+    trainer:String(raw.trainer || "-"),
+    area:String(raw.area || "-"),
+    outlet:String(raw.outlet || "-"),
+    catatan:String(raw.catatan || ""),
+    f,m,c,t,
+    func:Array.isArray(raw.func)?raw.func:[],
+    mgr:Array.isArray(raw.mgr)?raw.mgr:[],
+    core:Array.isArray(raw.core)?raw.core:[]
+  };
+}
+
+async function fetchRecordsFromSheet(){
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0)return recordsCache;
+  const sep=SCRIPT_URL.includes("?")?"&":"?";
+  const resp=await fetch(`${SCRIPT_URL}${sep}action=list&_t=${Date.now()}`,{cache:"no-store"});
+  const json=await resp.json();
+  const rawList=Array.isArray(json)?json:(Array.isArray(json?.records)?json.records:(Array.isArray(json?.data)?json.data:null));
+  if(!rawList)throw new Error("Format respons doGet tidak sesuai");
+  const normalized=rawList.map((item,i)=>normalizeRecord(item,i));
+  writeCache(normalized);
+  return normalized;
+}
+
+async function syncAndRenderDash(){
+  setDashShimmer(true);
+  if($("syncStatus"))$("syncStatus").textContent="Menyinkronkan data dari Google Sheet...";
+  try{
+    await fetchRecordsFromSheet();
+    if($("syncStatus"))$("syncStatus").textContent=`Tersinkron dengan Google Sheet (${new Date().toLocaleTimeString("id-ID")})`;
+  }catch(err){
+    console.warn("Gagal sinkronisasi Google Sheet:",err);
+    if($("syncStatus"))$("syncStatus").textContent="Gagal memuat dari server, menampilkan cache terakhir";
+  }finally{
+    renderDash();
+    setDashShimmer(false);
+  }
+}
+
+writeCache(readCache());
+fetchRecordsFromSheet().then(()=>renderDash()).catch(()=>{});
+
+let sending=false,sentOnce=false;
+$("evalForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  if(sending)return;
+  const r=buildSummaryData();
+  $("avgFunctional").textContent=r.fAvg.toFixed(2);
+  $("avgManagerial").textContent=r.mAvg.toFixed(2);
+  $("avgCore").textContent=r.cAvg.toFixed(2);
+  $("avgTotal").textContent=r.tAvg.toFixed(2);
+  $("summaryOutput").textContent=r.text;
+  const card=$("resultCard"),st=$("sendStatus"),btn=$("btnSubmit");
+  card.style.display="block";card.scrollIntoView({behavior:"smooth"});
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0){st.className="status err";st.textContent="Belum terhubung ke Google Sheet: isi SCRIPT_URL di file HTML.";return;}
+  if(sentOnce&&!confirm("Data ini sudah terkirim. Kirim lagi sebagai data baru?"))return;
+  sending=true;btn.disabled=true;btn.textContent="Suabarrr Loading...";btn.classList.add("loading");skel(true);
+  st.className="status wait";st.textContent="Mengirim data ke Google Sheet...";
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
+  const payload={id,email:r.meta.email,trainer:r.meta.trainer,area:r.meta.area,outlet:r.meta.outlet,tanggal:r.meta.tanggal,catatan:r.meta.catatan==="-"?"":r.meta.catatan,func:r.fScores,mgr:r.mScores,core:r.cScores};
+  try{
+    let res=null;
+    try{
+      const resp=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)});
+      res=await resp.json();
+    }catch(readErr){
+      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(payload)});
+    }
+    if(res&&res.ok){
+      sentOnce=true;
+      st.className="status ok";
+      st.textContent="Data tersimpan di Google Sheet (dikonfirmasi server).";
+      await fetchRecordsFromSheet().catch(()=>{});
+      renderDash();
+    }else if(res){
+      st.className="status err";
+      st.textContent="Ditolak server: "+(res.error||"alasan tidak diketahui");
+    }else{
+      sentOnce=true;
+      st.className="status wait";
+      st.textContent="Data terkirim ke Google Sheet. Buka Dashboard untuk sinkronisasi data.";
+    }
+  }catch(err){
+    st.className="status err";st.textContent="Gagal mengirim. Periksa koneksi internet lalu tekan tombol kirim lagi.";
+  }finally{sending=false;btn.disabled=false;btn.classList.remove("loading");btn.textContent="Kirim & Hitung Skor";skel(false);}
+});
+
+$("btnCopy").addEventListener("click",function(){
+  navigator.clipboard.writeText($("summaryOutput").textContent).then(()=>alert("Ringkasan hasil berhasil disalin ke clipboard."));
+});
+
+const esc=v=>String(v).replace(/"/g,'""');
+function download(csv,name){
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+const CSV_HEAD=["Tanggal","Email","Nama Trainer","Area","Nama Outlet GO",...functionalQuestions.map((_,i)=>`F${i+1}`),...managerialQuestions.map((_,i)=>`M${i+1}`),...coreQuestions.map((_,i)=>`C${i+1}`),"Avg Functional","Avg Managerial","Avg Core","Avg Total","Catatan"];
+function csvRow(x){
+  const fArr=x.func&&x.func.length?x.func:Array(functionalQuestions.length).fill("");
+  const mArr=x.mgr&&x.mgr.length?x.mgr:Array(managerialQuestions.length).fill("");
+  const cArr=x.core&&x.core.length?x.core:Array(coreQuestions.length).fill("");
+  return [x.tanggal,x.email,x.trainer,x.area,x.outlet,...fArr,...mArr,...cArr,Number(x.f||0).toFixed(2),Number(x.m||0).toFixed(2),Number(x.c||0).toFixed(2),Number(x.t||0).toFixed(2),x.catatan||"-"].map(v=>`"${esc(v)}"`).join(",");
+}
+async function csvAll(){
+  try{await fetchRecordsFromSheet();}catch(e){}
+  if(!recordsCache.length){alert("Belum ada data rekap di Google Sheet.");return;}
+  download([CSV_HEAD.map(h=>`"${h}"`).join(","),...recordsCache.map(csvRow)].join("\n"),"rekap-semua-evaluasi.csv");
+}
+$("btnCsv").addEventListener("click",function(){
+  if(!$("evalForm").reportValidity())return;
+  const r=buildSummaryData();
+  download([CSV_HEAD.map(h=>`"${h}"`).join(","),csvRow({...r.meta,func:r.fScores,mgr:r.mScores,core:r.cScores,f:r.fAvg,m:r.mAvg,c:r.cAvg,t:r.tAvg})].join("\n"),`rekap-evaluasi-${r.meta.tanggal||"visit"}.csv`);
+});
+$("navCsv").onclick=()=>{csvAll();closeSide();};
+$("dCsv").onclick=csvAll;
+$("dRefresh").onclick=syncAndRenderDash;
+$("btnReset").addEventListener("click",function(){
+  $("resultCard").style.display="none";
+  sentOnce=false;
+  setTimeout(()=>{updateProgress();prefillFromSession(currentSession);},0);
+});
+
+/* ===== Dashboard ===== */
+const H=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const col=v=>v>=4?"#25a84b":v>=3?"#e0a100":"#d6243f";
+function renderDash(){
+  const area=$("fArea").value,q=$("fCari").value.trim().toLowerCase();
+  const list=recordsCache.filter(x=>(!area||x.area===area)&&(!q||(x.trainer+" "+x.outlet).toLowerCase().includes(q)));
+  $("kN").textContent=list.length;
+  const A=k=>list.length?avg(list.map(x=>x[k])).toFixed(2):"-";
+  $("kF").textContent=A("f");$("kM").textContent=A("m");$("kC").textContent=A("c");$("kT").textContent=A("t");
+  // per area
+  const areas=[...new Set(recordsCache.map(x=>x.area).filter(Boolean))];
+  $("areaBars").innerHTML=areas.length?areas.map(a=>{
+    const l=recordsCache.filter(x=>x.area===a),v=avg(l.map(x=>x.t));
+    return `<div class="brow"><span>${H(a.split(" ")[0])} (${l.length})</span><div class="btrack"><i style="width:${Math.min(100,v/5*100)}%;background:${col(v)}"></i></div><span>${v.toFixed(2)}</span></div>`;
+  }).join(""):'<div class="empty">Belum ada data di Google Sheet.</div>';
+  // per trainer
+  const by={};list.forEach(x=>(by[x.trainer]=by[x.trainer]||[]).push(x));
+  const rows=Object.entries(by).map(([n,l])=>({n,c:l.length,f:avg(l.map(x=>x.f)),m:avg(l.map(x=>x.m)),co:avg(l.map(x=>x.c)),t:avg(l.map(x=>x.t))})).sort((a,b)=>b.t-a.t);
+  $("tTrainer").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${H(r.n)}</td><td>${r.c}</td><td>${r.f.toFixed(2)}</td><td>${r.m.toFixed(2)}</td><td>${r.co.toFixed(2)}</td><td><span class="chip" style="background:${col(r.t)}">${r.t.toFixed(2)}</span></td></tr>`).join(""):'<tr><td colspan="7" class="empty">Belum ada data evaluasi.</td></tr>';
+  // terbaru
+  const rec=[...list].sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.id).localeCompare(String(a.id))).slice(0,15);
+  $("tRecent").innerHTML=rec.length?rec.map(x=>`<tr><td>${H(x.tanggal)}</td><td>${H(x.trainer)}</td><td>${H(x.outlet)}</td><td>${H(x.area.split(" ")[0])}</td><td><span class="chip" style="background:${col(x.t)}">${x.t.toFixed(2)}</span></td></tr>`).join(""):'<tr><td colspan="5" class="empty">Belum ada kunjungan tercatat.</td></tr>';
+}
+$("fArea").onchange=renderDash;$("fCari").oninput=renderDash;
+</script>
+</body>
+</html>
